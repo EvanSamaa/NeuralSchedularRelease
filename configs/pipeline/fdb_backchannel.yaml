@@ -62,7 +62,7 @@ vad:
   min_silence_ms: 50
 
 scheduler:
-  checkpoint: /path/to/scheduler/checkpoint       # REQUIRED: scheduler checkpoint directory
+  checkpoint: checkpoints/glm-4-voice-neural-scheduler   # huggingface-cli download Evansamaa/glm-4-voice-neural-scheduler --local-dir checkpoints/glm-4-voice-neural-scheduler
   device: "cuda:0"
   output_sr: 22050
   output_sub_dir: segment_search_v2

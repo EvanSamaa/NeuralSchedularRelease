@@ -60,7 +60,7 @@ Also needed, depending on what you run:
 |---|---|---|
 | A checkout of [GLM-4-Voice](https://github.com/THUDM/GLM-4-Voice) | speech tokenizer code (pipeline step 2, preprocessing) | `export GLM4VOICE_REPO=/path/to/GLM-4-Voice` |
 | `THUDM/glm-4-voice-9b`, `THUDM/glm-4-voice-tokenizer` | base model, tokenizers | Hugging Face cache (`HF_HOME`) |
-| Scheduler checkpoint | pipeline step 3, evaluations | a path in the config / `--checkpoint` |
+| Scheduler checkpoint ([glm-4-voice-neural-scheduler](https://huggingface.co/Evansamaa/glm-4-voice-neural-scheduler)) | pipeline step 3, evaluations | a path in the config / `--checkpoint` |
 | Backchannel classifier checkpoint | pipeline step 1 with backchannels | a path in the config |
 | Chatterbox TTS | pipeline step 1 | `pip install -e ".[tts]"`, usually in its own environment (it pins a different numpy) |
 | Silero VAD | step 2, preprocessing, figures | torch hub; the release is pinned because newer ones change segment boundaries |
@@ -71,14 +71,16 @@ No model weights, datasets or audio are included in this repository.
 ## Quick start
 
 ```bash
+huggingface-cli download Evansamaa/glm-4-voice-neural-scheduler \
+    --local-dir checkpoints/glm-4-voice-neural-scheduler       # scheduler checkpoint, 19 GB
 cp configs/pipeline/tts_no_classifier.yaml my_run.yaml     # fill in the paths marked REQUIRED
 python -m neural_scheduler.pipeline.run --config my_run.yaml --dry_run   # print the three commands
 python -m neural_scheduler.pipeline.run --config my_run.yaml
 ```
 
 `tts_no_classifier.yaml` schedules turn-taking for the text scenes in
-`examples/` and needs two reference voice recordings of your own and a
-scheduler checkpoint. Other scenarios in `configs/pipeline/`:
+`examples/` and needs two reference voice recordings of your own and the
+scheduler checkpoint (the configs expect it in `checkpoints/glm-4-voice-neural-scheduler`). Other scenarios in `configs/pipeline/`:
 
 | Config | Scenario |
 |---|---|
@@ -120,7 +122,9 @@ figures. They are skipped when `NTPP_ORIG` is not set. All tests run on CPU.
 
 ## What is not here
 
-- The scheduler and classifier checkpoints (planned; see [Roadmap](#roadmap)).
+- Model weights. The scheduler checkpoint is on Hugging Face
+  ([Evansamaa/glm-4-voice-neural-scheduler](https://huggingface.co/Evansamaa/glm-4-voice-neural-scheduler)); the backchannel
+  classifier checkpoint is planned (see [Roadmap](#roadmap)).
 - Fisher (LDC) and Seamless Interaction data or anything derived from them.
 - Full-Duplex-Bench and its data (CC BY-NC 4.0); only an adapter for this
   project's output layout is included.
@@ -130,14 +134,21 @@ figures. They are skipped when `NTPP_ORIG` is not set. All tests run on CPU.
 
 - [x] Code: model, training, data preprocessing, backchannel classifier,
       inference pipeline, evaluation and analysis tools
-- [ ] Scheduler checkpoint (GLM-4-Voice fine-tuned on Seamless Interaction)
+- [x] Scheduler checkpoint: [Evansamaa/glm-4-voice-neural-scheduler](https://huggingface.co/Evansamaa/glm-4-voice-neural-scheduler)
+      (GLM-4-Voice-9B fine-tuned on Seamless Interaction; the checkpoint behind
+      all reported results)
 - [ ] Backchannel classifier checkpoint
 
-Until the checkpoints are published, the pipeline needs a scheduler
-checkpoint trained with `neural_scheduler.train.train` and, for
-backchannels, a classifier trained with `neural_scheduler.backchannel.train`.
+Until the classifier checkpoint is published, backchannel prediction needs a
+classifier trained with `neural_scheduler.backchannel.train`; turn-taking
+(`tts_no_classifier.yaml`) works with the scheduler checkpoint alone.
 
 ## Licence and attribution
 
 Apache License 2.0. The model code is derived from GLM-4-Voice and the
 project began as a fork of NTPP; see [NOTICE](NOTICE).
+
+The scheduler checkpoint is a fine-tune of GLM-4-Voice-9B (**Built with glm-4**)
+and is distributed under the glm-4-voice License, not Apache-2.0; its training
+data, Seamless Interaction, is CC BY-NC 4.0. See the
+[model card](https://huggingface.co/Evansamaa/glm-4-voice-neural-scheduler).
